@@ -98,6 +98,8 @@
                            VerticalAlignment="Center" Foreground="{DynamicResource Brush.Text}"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button x:Name="PauseScrollButton" Content="暂停滚动" Click="PauseScroll_Click" Style="{StaticResource PrimaryButton}"
+                        Padding="12,4" Margin="0,0,8,0" VerticalAlignment="Center"/>
                 <Button Content="切换配色" Click="Theme_Click" Style="{StaticResource PrimaryButton}"
                         Padding="12,4" Margin="0,0,8,0" VerticalAlignment="Center"/>
                 <Button Content="—" Click="Minimize_Click" Style="{StaticResource CaptionButton}" ToolTip="最小化"/>

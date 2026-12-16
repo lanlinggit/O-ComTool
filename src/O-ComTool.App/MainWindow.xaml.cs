@@ -26,6 +26,7 @@ namespace O_ComTool.App
         private int _findIndex;
         private bool _exitRequested;
         private bool _persisted;
+        private bool _autoScrollPaused;
         private bool _isClosing = false;  // 标记是否正在关闭
         private const int MaxLines = 80000;  // 最大行数限制
         private const int TrimThreshold = 100000; // 触发裁剪的阈值
@@ -220,6 +221,8 @@ namespace O_ComTool.App
             }
             
             TextEditor editor = ReceiveEditor;
+            bool autoScrollPaused = _autoScrollPaused;
+            double pausedOffset = autoScrollPaused ? editor.VerticalOffset : 0;
             
             // 计算是否在底部附近(更宽松的阈值)
             bool nearEnd = false;
@@ -244,7 +247,7 @@ namespace O_ComTool.App
             int offset = editor.Document?.TextLength ?? 0;
             
             // 检查是否需要裁剪旧数据
-            if (ShouldTrim(editor))
+            if (!autoScrollPaused && ShouldTrim(editor))
             {
                 TrimOldData(editor);
                 offset = 0;
@@ -255,8 +258,11 @@ namespace O_ComTool.App
             _colorizer.Store.Add(offset, chunk.Runs);
             editor.Document?.Insert(offset, chunk.Text);
             
-            // 如果接近底部或强制滚动,则滚动到底部
-            if (nearEnd || forceScroll)
+            if (autoScrollPaused)
+            {
+                editor.ScrollToVerticalOffset(pausedOffset);
+            }
+            else if (nearEnd || forceScroll)
             {
                 editor.ScrollToEnd();
             }
@@ -581,6 +587,25 @@ namespace O_ComTool.App
         private void Theme_Click(object sender, RoutedEventArgs e)
         {
             _viewModel.ToggleThemeCommand.Execute(null);
+        }
+
+        /**
+         * @brief 暂停或恢复接收区自动滚动
+         */
+        private void PauseScroll_Click(object sender, RoutedEventArgs e)
+        {
+            _autoScrollPaused = !_autoScrollPaused;
+            PauseScrollButton.Content = _autoScrollPaused ? "恢复滚动" : "暂停滚动";
+            if (!_autoScrollPaused)
+            {
+                if (ShouldTrim(ReceiveEditor))
+                {
+                    TrimOldData(ReceiveEditor);
+                    _colorizer.Store.Clear();
+                }
+
+                ReceiveEditor.ScrollToEnd();
+            }
         }
 
         /**
